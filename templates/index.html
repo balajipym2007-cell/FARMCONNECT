@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FarmConnect - Direct Farmer to Buyer Marketplace</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">
+        <h2>🌱 FarmConnect</h2>
+    </div>
+
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('home') }}#marketplace">Explore Products</a>
+
+        {% if session.get('user_id') %}
+            {% if session.get('role') == 'farmer' %}
+                <a href="{{ url_for('farmer_dashboard') }}">My Dashboard</a>
+            {% endif %}
+
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+    </nav>
+</header>
+
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <h1>Connecting Farmers Directly with Buyers</h1>
+
+        <p>
+            Discover fresh agricultural products and connect
+            directly with farmers through FarmConnect.
+        </p>
+
+        <a href="#marketplace" class="hero-button">
+            Explore Agricultural Products
+        </a>
+
+    </div>
+
+</section>
+
+
+<section class="features">
+
+    <h2>Why Choose FarmConnect?</h2>
+
+    <div class="feature-container">
+
+        <div class="feature-card">
+            <h3>👨‍🌾 For Farmers</h3>
+            <p>
+                List your agricultural products and connect
+                with potential buyers.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <h3>🛒 For Buyers</h3>
+            <p>
+                Explore agricultural products and compare
+                prices from different farmers.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <h3>🤝 Direct Connection</h3>
+            <p>
+                Build direct connections between farmers
+                and buyers.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="marketplace" id="marketplace">
+
+    <h2>Explore Agricultural Products</h2>
+
+    <p>Discover fresh products listed by farmers.</p>
+
+    <div class="product-container">
+
+        <div class="product-card">
+            <div class="product-image">🌾</div>
+            <h3>Rice</h3>
+            <p>Fresh agricultural rice</p>
+            <span>Listed by farmers</span>
+        </div>
+
+        <div class="product-card">
+            <div class="product-image">🍅</div>
+            <h3>Tomatoes</h3>
+            <p>Fresh farm tomatoes</p>
+            <span>Listed by farmers</span>
+        </div>
+
+        <div class="product-card">
+            <div class="product-image">🥥</div>
+            <h3>Coconut</h3>
+            <p>Fresh coconuts</p>
+            <span>Listed by farmers</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="cta">
+
+    <h2>Join the FarmConnect Community</h2>
+
+    <p>Register today to start connecting with farmers and buyers.</p>
+
+    <a href="{{ url_for('register') }}" class="hero-button">
+        Create Your Account
+    </a>
+
+</section>
+
+
+<footer>
+    <p>© 2026 FarmConnect. Connecting Farmers and Buyers.</p>
+</footer>
+
+</body>
+</html>

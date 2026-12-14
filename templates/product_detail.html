@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.product_name }} | FarmConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #333;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 { margin: 0; }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .details-card, .reviews-card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.08);
+            margin-bottom: 24px;
+        }
+
+        .details-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .product-image, .no-image {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #e5f1e7;
+        }
+
+        .no-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #246b3b;
+        }
+
+        h1, h2, h3 { color: #185c2b; }
+
+        h1 { margin-top: 0; }
+
+        .category { color: #666; }
+
+        .price {
+            color: #237a3b;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .info-row {
+            padding: 11px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .description {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .order-box, .review-form {
+            margin-top: 22px;
+            padding: 18px;
+            background: #f4f7f4;
+            border-radius: 10px;
+        }
+
+        input, select, textarea {
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            padding: 11px;
+            margin: 9px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button, .back-link, .message-farmer-link {
+            display: inline-block;
+            border: 0;
+            background: #237a3b;
+            color: white;
+            padding: 12px 19px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button:hover, .back-link:hover, .message-farmer-link:hover {
+            background: #185c2b;
+        }
+
+        .message-farmer-link {
+            margin-top: 18px;
+        }
+
+        .rating-summary {
+            font-size: 19px;
+            margin: 10px 0 20px;
+        }
+
+        .stars {
+            color: #e0a000;
+            letter-spacing: 2px;
+            font-size: 20px;
+        }
+
+        .review-item {
+            border-top: 1px solid #e8eee8;
+            padding: 17px 0;
+        }
+
+        .review-item:first-of-type { border-top: 0; }
+
+        .review-meta {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .review-text {
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .flash {
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 16px;
+            background: #e5f1e7;
+            color: #185c2b;
+        }
+
+        .empty { color: #666; }
+
+        @media (max-width: 700px) {
+            .details-card {
+                grid-template-columns: 1fr;
+                padding: 18px;
+            }
+
+            .product-image, .no-image { height: 260px; }
+
+            .reviews-card { padding: 20px; }
+
+            header { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FarmConnect</h2>
+
+    <nav>
+        {% if session.get('role') in ['farmer', 'both'] %}
+            <a href="{{ url_for('farmer_dashboard') }}">Dashboard</a>
+        {% elif session.get('role') == 'buyer' %}
+            <a href="{{ url_for('buyer_dashboard') }}">Dashboard</a>
+        {% endif %}
+
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="details-card">
+
+        <div>
+            {% if product.image %}
+                <img
+                    class="product-image"
+                    src="{{ url_for('static', filename='images/' ~ product.image) }}"
+                    alt="{{ product.product_name }}"
+                >
+            {% else %}
+                <div class="no-image">No Image Available</div>
+            {% endif %}
+        </div>
+
+        <div>
+            <p class="category">{{ product.category_name }}</p>
+
+            <h1>{{ product.product_name }}</h1>
+
+            <p class="price">
+                ₹{{ product.price }} / {{ product.unit }}
+            </p>
+
+            <div class="info-row">
+                <strong>Available Quantity:</strong>
+                {{ product.quantity }} {{ product.unit }}
+            </div>
+
+            <div class="info-row">
+                <strong>Product Location:</strong>
+                {{ product.location }}
+            </div>
+
+            <div class="info-row">
+                <strong>Farmer:</strong>
+                {{ product.farmer_name }}
+            </div>
+
+            {% if product.farm_name %}
+                <div class="info-row">
+                    <strong>Farm Name:</strong>
+                    {{ product.farm_name }}
+                </div>
+            {% endif %}
+
+            <div class="info-row">
+                <strong>Farmer Location:</strong>
+                {{ product.farmer_location or product.location }}
+            </div>
+
+            <h3>Description</h3>
+
+            <p class="description">
+                {{ product.description or 'No description available.' }}
+            </p>
+
+            <!-- MESSAGE FARMER -->
+
+            {% if session.get('role') in ['buyer', 'both'] and session.get('user_id') != product.farmer_id %}
+                <a
+                    class="message-farmer-link"
+                    href="{{ url_for('messages', other_user_id=product.farmer_id, product_id=product.product_id) }}"
+                >
+                    Message Farmer
+                </a>
+            {% endif %}
+
+            <!-- PLACE ORDER -->
+
+            {% if session.get('role') in ['buyer', 'both'] %}
+
+                <div class="order-box">
+                    <h3 style="margin-top:0;">Place an Order</h3>
+
+                    {% if product.quantity|float > 0 %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('place_order', product_id=product.product_id) }}"
+                        >
+                            <label for="quantity">
+                                <strong>Quantity ({{ product.unit }})</strong>
+                            </label>
+
+                            <input
+                                id="quantity"
+                                type="number"
+                                name="quantity"
+                                min="0.01"
+                                step="0.01"
+                                max="{{ product.quantity }}"
+                                required
+                            >
+
+                            <button type="submit">Place Order</button>
+                        </form>
+
+                    {% else %}
+                        <p>This product is currently out of stock.</p>
+                    {% endif %}
+                </div>
+
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- CUSTOMER REVIEWS -->
+
+    <section class="reviews-card">
+
+        <h2>Customer Reviews & Ratings</h2>
+
+        <div class="rating-summary">
+
+            {% if rating_summary and rating_summary.review_count %}
+
+                <span class="stars">★</span>
+
+                <strong>
+                    {{ rating_summary.average_rating }} / 5
+                </strong>
+
+                <span class="review-meta">
+                    ({{ rating_summary.review_count }} review(s))
+                </span>
+
+            {% else %}
+
+                <span class="empty">
+                    No ratings yet. Be the first to review this product after your order is completed.
+                </span>
+
+            {% endif %}
+        </div>
+
+        <!-- REVIEW FORM -->
+
+        {% if session.get('role') in ['buyer', 'both'] and reviewable_orders %}
+
+            <div class="review-form">
+
+                <h3 style="margin-top:0;">Write a Review</h3>
+
+                <p>
+                    You can review this product because you have a completed order.
+                </p>
+
+                {% for eligible_order in reviewable_orders %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('submit_review', product_id=product.product_id) }}"
+                        style="border-top:1px solid #dce7dc;padding-top:14px;margin-top:14px;"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="order_id"
+                            value="{{ eligible_order.order_id }}"
+                        >
+
+                        <label for="rating-{{ eligible_order.order_id }}">
+                            <strong>
+                                Rating for Order #{{ eligible_order.order_id }}
+                            </strong>
+                        </label>
+
+                        <select
+                            id="rating-{{ eligible_order.order_id }}"
+                            name="rating"
+                            required
+                        >
+                            <option value="">Choose a rating</option>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Very Good</option>
+                            <option value="3">3 - Good</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+
+                        <label for="review-{{ eligible_order.order_id }}">
+                            <strong>Your Review (optional)</strong>
+                        </label>
+
+                        <textarea
+                            id="review-{{ eligible_order.order_id }}"
+                            name="review_text"
+                            maxlength="2000"
+                            placeholder="Share your experience with this product..."
+                        ></textarea>
+
+                        <button type="submit">Submit Review</button>
+
+                    </form>
+
+                {% endfor %}
+            </div>
+
+        {% elif session.get('role') in ['buyer', 'both'] %}
+
+            <p class="empty">
+                A review form will appear here after one of your orders for this product is marked Completed.
+                Each completed order can be reviewed once.
+            </p>
+
+        {% endif %}
+
+        <!-- DISPLAY EXISTING REVIEWS -->
+
+        <h3>What Buyers Say</h3>
+
+        {% if reviews %}
+
+            {% for review in reviews %}
+
+                <div class="review-item">
+
+                    <div>
+                        <strong>{{ review.buyer_name }}</strong>
+                    </div>
+
+                    <div class="stars">
+                        {{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}
+                    </div>
+
+                    {% if review.review_text %}
+                        <p class="review-text">{{ review.review_text }}</p>
+                    {% else %}
+                        <p class="review-meta">No written comment.</p>
+                    {% endif %}
+
+                    <div class="review-meta">
+                        {{ review.created_at }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty">No written reviews yet.</p>
+
+        {% endif %}
+
+    </section>
+
+    <a class="back-link" href="{{ url_for('marketplace') }}">
+        Back to Marketplace
+    </a>
+
+</div>
+
+</body>
+</html>

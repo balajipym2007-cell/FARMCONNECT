@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Orders - FarmConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #333;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 { margin: 0; }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        h1 { color: #246b3b; }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #e5f1e7;
+            color: #185c2b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .pending { background: #fff3cd; color: #856404; }
+        .accepted { background: #d4edda; color: #155724; }
+        .rejected { background: #f8d7da; color: #721c24; }
+        .completed { background: #cce5ff; color: #004085; }
+        .cancelled { background: #e2e3e5; color: #383d41; }
+
+        button {
+            border: none;
+            padding: 9px 12px;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 3px 0;
+        }
+
+        .accept-btn { background: #237a3b; }
+        .reject-btn { background: #dc3545; }
+        .complete-btn { background: #007bff; }
+
+        button:hover { opacity: 0.85; }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 5px;
+        }
+
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            header { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FarmConnect</h2>
+
+    <nav>
+        <a href="{{ url_for('farmer_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('my_products') }}">My Products</a>
+        <a href="{{ url_for('farmer_orders') }}">Orders Received</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>Orders Received</h1>
+    <p>Manage orders placed by buyers.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-container">
+
+        {% if orders %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Buyer</th>
+                    <th>Contact</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.order_id }}</td>
+                    <td>{{ order.buyer_name }}</td>
+                    <td>
+                        {{ order.buyer_email }}<br>
+                        {{ order.buyer_phone or 'Not provided' }}
+                    </td>
+                    <td>{{ order.product_name }}</td>
+                    <td>{{ order.ordered_quantity }} {{ order.unit }}</td>
+                    <td>₹{{ order.unit_price }}</td>
+                    <td>₹{{ order.total_amount }}</td>
+                    <td>{{ order.order_date }}</td>
+
+                    <td>
+                        <span class="status {{ order.order_status }}">
+                            {{ order.order_status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if order.order_status == 'pending' %}
+
+                            <form method="POST"
+                                  action="{{ url_for('update_order_status', order_id=order.order_id) }}">
+                                <input type="hidden" name="status" value="accepted">
+                                <button class="accept-btn" type="submit">
+                                    Accept
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('update_order_status', order_id=order.order_id) }}"
+                                  onsubmit="return confirm('Are you sure you want to reject this order?');">
+                                <input type="hidden" name="status" value="rejected">
+                                <button class="reject-btn" type="submit">
+                                    Reject
+                                </button>
+                            </form>
+
+                        {% elif order.order_status == 'accepted' %}
+
+                            <form method="POST"
+                                  action="{{ url_for('update_order_status', order_id=order.order_id) }}"
+                                  onsubmit="return confirm('Mark this order as completed?');">
+                                <input type="hidden" name="status" value="completed">
+                                <button class="complete-btn" type="submit">
+                                    Mark as Completed
+                                </button>
+                            </form>
+
+                        {% else %}
+                            No action available
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+            <div class="empty">
+                <h3>No orders received yet.</h3>
+                <p>Buyer orders will appear here.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | FarmConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #333;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 { margin: 0; }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 16px;
+        }
+
+        .message-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        h2 { color: #246b3b; }
+
+        .conversation {
+            background: #f7faf7;
+            border: 1px solid #e1e9e1;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 180px;
+            margin: 20px 0;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            max-width: 80%;
+            overflow-wrap: anywhere;
+        }
+
+        .sent {
+            background: #dff1e3;
+            margin-left: auto;
+        }
+
+        .received {
+            background: #e9ecef;
+            margin-right: auto;
+        }
+
+        .message small {
+            display: block;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            background: #237a3b;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 14px;
+        }
+
+        button:hover { background: #185c2b; }
+
+        .notice {
+            color: #666;
+            text-align: center;
+            padding: 25px 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FarmConnect Messages</h2>
+    <a href="{{ url_for('home') }}">Back to Home</a>
+</header>
+
+<div class="container">
+    <div class="message-card">
+        <h2>Conversation</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if conversation %}
+            <div class="conversation">
+                {% for msg in conversation %}
+                    <div class="message
+                        {% if msg.sender_id == session.get('user_id') %}
+                            sent
+                        {% else %}
+                            received
+                        {% endif %}">
+                        {{ msg.message_text }}
+                        <small>{{ msg.sent_at }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="conversation">
+                <p class="notice">No messages yet. Start a conversation!</p>
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('send_message') }}">
+            <input type="hidden" name="receiver_id"
+                   value="{{ receiver_id }}">
+
+            <input type="hidden" name="product_id"
+                   value="{{ product_id or '' }}">
+
+            <label for="message_text">Your Message</label>
+            <textarea id="message_text" name="message_text"
+                      placeholder="Type your message here..."
+                      maxlength="2000" required></textarea>
+
+            <button type="submit">Send Message</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

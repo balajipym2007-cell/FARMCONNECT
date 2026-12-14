@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Order Report - FarmConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #333;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 { margin: 0; }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h1, h2 { color: #246b3b; }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 9px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            border-left: 4px solid #237a3b;
+        }
+
+        .card h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            color: #555;
+        }
+
+        .number {
+            font-size: 27px;
+            font-weight: bold;
+            color: #246b3b;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            background: #237a3b;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn:hover { background: #185c2b; }
+
+        .secondary { background: #555; }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 9px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #e5f1e7;
+            color: #185c2b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 15px;
+            background: #eee;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media print {
+            header, .report-actions, footer {
+                display: none !important;
+            }
+
+            body { background: white; }
+
+            .container {
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .card, .table-wrapper {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FarmConnect</h2>
+
+    <nav>
+        <a href="{{ url_for('buyer_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('my_orders') }}">My Orders</a>
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>Buyer Order Report</h1>
+    <p>View a summary and complete history of your purchases.</p>
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>Total Orders</h3>
+            <div class="number">{{ total_orders }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Pending</h3>
+            <div class="number">{{ pending_orders }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Accepted</h3>
+            <div class="number">{{ accepted_orders }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Rejected</h3>
+            <div class="number">{{ rejected_orders }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Completed</h3>
+            <div class="number">{{ completed_orders }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Cancelled</h3>
+            <div class="number">{{ cancelled_orders }}</div>
+        </div>
+
+    </div>
+
+    <div class="report-actions">
+        <button class="btn" onclick="window.print()">Download PDF</button>
+        <a class="btn secondary" href="{{ url_for('my_orders') }}">Back to My Orders</a>
+    </div>
+
+    <h2>Complete Order History</h2>
+
+    {% if orders %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Farmer</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total Amount</th>
+                    <th>Order Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.order_id }}</td>
+                    <td>{{ order.product_name }}</td>
+                    <td>{{ order.farmer_name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>₹{{ order.unit_price }}</td>
+                    <td>₹{{ order.total_amount }}</td>
+                    <td>{{ order.order_date }}</td>
+                    <td>
+                        <span class="status">{{ order.status }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No orders found</h3>
+        <p>Your purchase history will appear here after you place an order.</p>
+        <a class="btn" href="{{ url_for('marketplace') }}">Explore Marketplace</a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    © 2026 FarmConnect. Connecting Farmers and Buyers.
+</footer>
+
+</body>
+</html>

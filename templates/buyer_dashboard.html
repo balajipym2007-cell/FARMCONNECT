@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard - FarmConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #333;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 { margin: 0; }
+
+        header nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: bold;
+        }
+
+        header nav a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            background: #e5f1e7;
+            padding: 28px 30px;
+            border-radius: 10px;
+            margin-bottom: 28px;
+        }
+
+        h1 { color: #185c2b; margin: 0 0 12px; }
+
+        .subtitle { color: #555; margin: 0; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.07);
+            border-left: 5px solid #237a3b;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 16px;
+            font-size: 17px;
+        }
+
+        .number {
+            color: #246b3b;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #237a3b;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .btn:hover { background: #185c2b; }
+
+        .btn.secondary { background: #59636e; }
+
+        .btn.secondary:hover { background: #414a53; }
+
+        .btn.report { background: #185c2b; }
+
+        @media (max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 550px) {
+            .stats { grid-template-columns: 1fr; }
+
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            header nav a {
+                margin-left: 0;
+                margin-right: 14px;
+                display: inline-block;
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FarmConnect</h2>
+
+    <nav>
+        <a href="{{ url_for('buyer_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('my_orders') }}">My Orders</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h1>Welcome, {{ user_name }}!</h1>
+        <p class="subtitle">
+            Manage your purchases and track your agricultural orders.
+        </p>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <div class="number">{{ total_orders }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Orders</h3>
+            <div class="number">{{ pending_orders }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Accepted Orders</h3>
+            <div class="number">{{ accepted_orders }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Rejected Orders</h3>
+            <div class="number">{{ rejected_orders }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed Orders</h3>
+            <div class="number">{{ completed_orders }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Cancelled Orders</h3>
+            <div class="number">{{ cancelled_orders }}</div>
+        </div>
+
+    </section>
+
+<div class="actions">
+
+    <a class="btn" href="{{ url_for('marketplace') }}">
+        Browse Products
+    </a>
+
+    <a class="btn secondary" href="{{ url_for('my_orders') }}">
+        View My Orders
+    </a>
+
+    <a class="btn report" href="{{ url_for('buyer_order_report') }}">
+        Buyer Order Report
+    </a>
+
+    <a class="btn secondary" href="{{ url_for('profile') }}">
+        My Profile
+    </a>
+
+</div>
+
+</main>
+
+</body>
+</html>

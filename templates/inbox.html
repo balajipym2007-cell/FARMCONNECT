@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages Inbox - FarmConnect</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #333;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            color: #246b3b;
+            margin-bottom: 8px;
+        }
+
+        .conversation {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .conversation h3 {
+            margin: 0 0 8px;
+            color: #246b3b;
+        }
+
+        .conversation p {
+            margin: 5px 0;
+            color: #555;
+            overflow-wrap: anywhere;
+        }
+
+        .time {
+            font-size: 13px;
+            color: #888 !important;
+        }
+
+        .open-btn {
+            background: #237a3b;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .open-btn:hover {
+            background: #185c2b;
+        }
+
+        .unread {
+            background: #e5f1e7;
+            color: #185c2b;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .flash {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #e5f1e7;
+            color: #185c2b;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav a {
+                margin-left: 0;
+                margin-right: 12px;
+            }
+
+            .conversation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FarmConnect</h2>
+
+    <nav>
+        {% if session.get('role') in ['farmer', 'both'] %}
+            <a href="{{ url_for('farmer_dashboard') }}">Dashboard</a>
+        {% endif %}
+
+        {% if session.get('role') in ['buyer', 'both'] %}
+            <a href="{{ url_for('buyer_dashboard') }}">Dashboard</a>
+        {% endif %}
+
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Messages Inbox</h1>
+        <p>View your conversations with buyers and farmers.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if conversations %}
+
+        {% for conversation in conversations %}
+
+            <div class="conversation">
+
+                <div>
+                    <h3>{{ conversation.other_user_name }}</h3>
+
+                    <p>
+                        {{ conversation.last_message }}
+                    </p>
+
+                    <p class="time">
+                        {{ conversation.last_message_time }}
+                    </p>
+
+                    {% if conversation.unread_count > 0 %}
+                        <span class="unread">
+                            {{ conversation.unread_count }} unread message(s)
+                        </span>
+                    {% endif %}
+                </div>
+
+                <a
+                    class="open-btn"
+                    href="{{ url_for('messages', other_user_id=conversation.other_user_id) }}"
+                >
+                    Open Chat
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h2>No Messages Yet</h2>
+            <p>When buyers or farmers contact you, their conversations will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

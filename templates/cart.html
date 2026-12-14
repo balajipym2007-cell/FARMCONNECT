@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | FarmConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #333;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 { margin: 0; }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        h1 {
+            color: #185c2b;
+            margin-bottom: 8px;
+        }
+
+        .intro {
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        }
+
+        .item {
+            display: grid;
+            grid-template-columns: 100px 1fr auto;
+            gap: 18px;
+            align-items: center;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 16px 0;
+        }
+
+        .item:last-child { border-bottom: 0; }
+
+        .item img {
+            width: 100px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #eee;
+        }
+
+        .item h3 {
+            margin: 0 0 7px;
+            color: #185c2b;
+        }
+
+        .muted {
+            color: #666;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font: inherit;
+            margin-top: 6px;
+        }
+
+        input[type="number"] { max-width: 110px; }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 14px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            border: 0;
+            border-radius: 7px;
+            padding: 11px 16px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: #237a3b;
+            color: white;
+        }
+
+        .secondary {
+            background: #e5f1e7;
+            color: #185c2b;
+        }
+
+        .danger {
+            background: #b42318;
+            color: white;
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+            color: #185c2b;
+            margin-top: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px 10px;
+        }
+
+        .notice {
+            background: #fff4e5;
+            color: #8a4b08;
+            padding: 12px;
+            border-radius: 7px;
+            margin: 12px 0;
+        }
+
+        .flash {
+            padding: 11px 14px;
+            margin-bottom: 12px;
+            border-radius: 7px;
+            background: #e5f1e7;
+            color: #185c2b;
+        }
+
+        .flash.error {
+            background: #fdecec;
+            color: #a11b1b;
+        }
+
+        @media (max-width: 650px) {
+            header { align-items: flex-start; }
+
+            header nav a {
+                margin: 0 12px 0 0;
+                display: inline-block;
+            }
+
+            .item {
+                grid-template-columns: 75px 1fr;
+            }
+
+            .item img {
+                width: 75px;
+                height: 75px;
+            }
+
+            .item-actions { grid-column: 2; }
+
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FarmConnect</h2>
+
+    <nav>
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('my_orders') }}">My Orders</a>
+        <a href="{{ url_for('buyer_dashboard') }}">Dashboard</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1>Shopping Cart</h1>
+
+    <p class="intro">
+        Review your products and provide your order details.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ 'error' if category == 'error' else '' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if cart_items %}
+
+        <section class="panel">
+
+            <h2>Your Products</h2>
+
+            <form method="POST" action="{{ url_for('update_cart') }}">
+
+                {% for item in cart_items %}
+
+                    <div class="item">
+
+                        {% if item.image %}
+                            <img
+                                src="{{ url_for('static', filename='images/' ~ item.image) }}"
+                                alt="{{ item.product_name }}"
+                            >
+                        {% else %}
+                            <img
+                                src="https://via.placeholder.com/100x90?text=Product"
+                                alt="No product image"
+                            >
+                        {% endif %}
+
+                        <div>
+
+                            <h3>{{ item.product_name }}</h3>
+
+                            <p class="muted">
+                                Farmer: {{ item.farmer_name }}
+                            </p>
+
+                            <p class="muted">
+                                Price: ₹{{ '%.2f'|format(item.price|float) }} / {{ item.unit }}
+                            </p>
+
+                            <p class="muted">
+                                Available stock: {{ item.quantity }} {{ item.unit }}
+                            </p>
+
+                            <strong>
+                                Subtotal: ₹{{ '%.2f'|format(item.line_total) }}
+                            </strong>
+
+                            {% if not item.can_order %}
+                                <div class="notice">
+                                    This product is unavailable or the requested quantity exceeds current stock. Update the quantity or remove it.
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="item-actions">
+
+                            <label for="quantity_{{ item.product_id }}">
+                                Quantity
+                            </label>
+
+                            <input
+                                id="quantity_{{ item.product_id }}"
+                                type="number"
+                                name="quantity_{{ item.product_id }}"
+                                min="0.01"
+                                step="0.01"
+                                value="{{ item.cart_quantity }}"
+                            >
+
+                            <div style="margin-top:10px;">
+
+                                <button
+                                    class="btn danger"
+                                    type="submit"
+                                    formaction="{{ url_for('remove_from_cart', product_id=item.product_id) }}"
+                                    formmethod="POST"
+                                    formnovalidate
+                                >
+                                    Remove
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="actions" style="margin-top:18px;">
+
+                    <button class="btn secondary" type="submit">
+                        Update Cart
+                    </button>
+
+                    <a class="btn secondary" href="{{ url_for('marketplace') }}">
+                        Continue Shopping
+                    </a>
+
+                </div>
+
+            </form>
+
+            <div class="total">
+                Cart Total: ₹{{ '%.2f'|format(cart_total) }}
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Delivery / Pickup Details</h2>
+
+            <form method="POST" action="{{ url_for('checkout') }}">
+
+                <div class="grid">
+
+                    <label>
+                        Contact Phone Number
+
+                        <input
+                            type="tel"
+                            name="buyer_phone"
+                            required
+                            maxlength="20"
+                            placeholder="Enter your contact number"
+                        >
+                    </label>
+
+                    <label>
+                        Fulfilment Method
+
+                        <select
+                            name="fulfillment_method"
+                            id="fulfillment_method"
+                            required
+                        >
+                            <option value="delivery">Delivery</option>
+                            <option value="pickup">Pickup</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <label id="address_label">
+
+                    Delivery Address
+
+                    <textarea
+                        name="delivery_address"
+                        id="delivery_address"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Enter the full delivery address"
+                    ></textarea>
+
+                </label>
+
+                <p class="muted">
+                    Orders containing products from different farmers will be created as separate farmer orders.
+                </p>
+
+                <button class="btn primary" type="submit">
+                    Place Order
+                </button>
+
+            </form>
+
+        </section>
+
+    {% else %}
+
+        <section class="panel empty">
+
+            <h2>Your cart is empty</h2>
+
+            <p class="muted">
+                Browse the marketplace and add products to your cart.
+            </p>
+
+            <a class="btn primary" href="{{ url_for('marketplace') }}">
+                Go to Marketplace
+            </a>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+<script>
+
+    const method = document.getElementById('fulfillment_method');
+
+    const address = document.getElementById('delivery_address');
+
+    const addressLabel = document.getElementById('address_label');
+
+    function updateAddressRequirement() {
+
+        if (!method || !address) return;
+
+        const delivery = method.value === 'delivery';
+
+        address.required = delivery;
+
+        addressLabel.style.display = delivery ? 'block' : 'none';
+
+    }
+
+    if (method) {
+
+        method.addEventListener('change', updateAddressRequirement);
+
+        updateAddressRequirement();
+
+    }
+
+</script>
+
+</body>
+</html>

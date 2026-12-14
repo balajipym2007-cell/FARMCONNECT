@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard - FarmConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            color: #333;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 { margin: 0; }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome { margin-bottom: 30px; }
+        .welcome h1 { color: #246b3b; margin-bottom: 8px; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            border-left: 5px solid #237a3b;
+        }
+
+        .stat-card h3 { margin: 0 0 12px; color: #555; }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #246b3b;
+        }
+
+        .stock-heading { margin: 5px 0 18px; color: #246b3b; }
+
+        .stock-card { border-left-color: #237a3b; }
+        .stock-card.unavailable { border-left-color: #d69e24; }
+        .stock-card.out-of-stock { border-left-color: #c94b4b; }
+
+        .section-title { color: #246b3b; margin-bottom: 20px; }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .action-card h3 { color: #246b3b; margin-top: 0; }
+
+        .action-card p {
+            color: #666;
+            line-height: 1.5;
+            min-height: 45px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            background: #237a3b;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .action-btn:hover { background: #185c2b; }
+        .messages-card { border-top: 4px solid #237a3b; }
+
+        .flash {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            background: #e5f1e7;
+            color: #185c2b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; align-items: flex-start; }
+            nav { gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>FarmConnect</h2>
+    <nav>
+        <a href="{{ url_for('farmer_dashboard') }}">Home</a>
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('inbox') }}">Messages</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="welcome">
+        <h1>Welcome, {{ farmer_name }}!</h1>
+        <p>Manage your agricultural products, orders and sales from here.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>My Products</h3>
+            <div class="stat-number">{{ product_count }}</div>
+            <p>Products listed by you</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>My Orders</h3>
+            <div class="stat-number">{{ order_count }}</div>
+            <p>Orders received from buyers</p>
+        </div>
+    </div>
+
+    <h2 class="stock-heading">Stock Summary</h2>
+
+    <div class="stats">
+        <div class="stat-card stock-card">
+            <h3>Total Products</h3>
+            <div class="stat-number">{{ total_product_count }}</div>
+            <p>Total products listed in your account</p>
+        </div>
+
+        <div class="stat-card stock-card">
+            <h3>Available Products</h3>
+            <div class="stat-number">{{ available_product_count }}</div>
+            <p>Products currently available for buyers</p>
+        </div>
+
+        <div class="stat-card stock-card unavailable">
+            <h3>Temporarily Unavailable</h3>
+            <div class="stat-number">{{ temporarily_unavailable_count }}</div>
+            <p>Products temporarily hidden from ordering</p>
+        </div>
+
+        <div class="stat-card stock-card out-of-stock">
+            <h3>Out of Stock</h3>
+            <div class="stat-number">{{ out_of_stock_count }}</div>
+            <p>Products with zero stock remaining</p>
+        </div>
+    </div>
+
+    <h2 class="section-title">Quick Actions</h2>
+
+    <div class="actions">
+
+        <div class="action-card">
+            <h3>Add New Product</h3>
+            <p>List your agricultural products for buyers.</p>
+            <a class="action-btn" href="{{ url_for('add_product') }}">Add Product</a>
+        </div>
+
+        <div class="action-card">
+            <h3>My Products</h3>
+            <p>View, edit or delete your listed products.</p>
+            <a class="action-btn" href="{{ url_for('my_products') }}">View Products</a>
+        </div>
+
+        <div class="action-card">
+            <h3>Manage Orders</h3>
+            <p>View orders received and update their status.</p>
+            <a class="action-btn" href="{{ url_for('farmer_orders') }}">Manage Orders</a>
+        </div>
+
+        <div class="action-card">
+            <h3>My Purchase Orders</h3>
+            <p>View your orders when using FarmConnect as a buyer.</p>
+            <a class="action-btn" href="{{ url_for('my_orders') }}">View Purchase Orders</a>
+        </div>
+
+        <div class="action-card">
+            <h3>Buyer Marketplace</h3>
+            <p>Explore agricultural products available on the marketplace.</p>
+            <a class="action-btn" href="{{ url_for('marketplace') }}">Open Marketplace</a>
+        </div>
+
+        <div class="action-card">
+            <h3>Sales Report</h3>
+            <p>Review completed sales, revenue and best-selling products.</p>
+            <a class="action-btn" href="{{ url_for('sales_report') }}">View Sales Report</a>
+        </div>
+
+        <div class="action-card messages-card">
+            <h3>Messages</h3>
+            <p>View conversations and reply to buyers who contact you.</p>
+            <a class="action-btn" href="{{ url_for('inbox') }}">Open Messages</a>
+        </div>
+
+        <div class="action-card">
+            <h3>My Profile</h3>
+            <p>Update your personal and farm information.</p>
+            <a class="action-btn" href="{{ url_for('profile') }}">Edit Profile</a>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    <p>© 2026 FarmConnect. Connecting Farmers and Buyers.</p>
+</footer>
+
+</body>
+</html>
