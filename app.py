@@ -38,12 +38,28 @@ def allowed_file(filename):
 
 # DATABASE CONNECTION
 def get_db_connection():
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST", "localhost"),
-        user=os.getenv("DB_USER", "root"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME", "farmconnect_db")
-    )
+    try:
+        db_config = {
+            "host": os.getenv("DB_HOST"),
+            "port": int(os.getenv("DB_PORT", "3306")),
+            "user": os.getenv("DB_USER"),
+            "password": os.getenv("DB_PASSWORD"),
+            "database": os.getenv("DB_NAME", "farmconnect_db")
+        }
+
+        ssl_ca = os.getenv("DB_SSL_CA")
+
+        if ssl_ca:
+            db_config["ssl_ca"] = ssl_ca
+            db_config["ssl_verify_cert"] = True
+            db_config["ssl_verify_identity"] = True
+
+        connection = mysql.connector.connect(**db_config)
+        return connection
+
+    except mysql.connector.Error as err:
+        print("Database connection error:", err)
+        return None
 
 
 # ROLE CHECKS
